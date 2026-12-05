@@ -152,7 +152,6 @@
   </style>
 </head>
 <body>
-  <!-- Page Logo -->
   <img src="data:image/png;base64,{{ logo_data }}" alt="Logo" class="page-logo">
   <a href="{{ url_for('main.logout') }}" class="logout-button"><button>Logout</button></a>
 
@@ -180,7 +179,6 @@
         const submitButton = e.target.querySelector('button[type="submit"]');
         const originalText = submitButton.textContent;
         
-        // Change button to green and show processing
         submitButton.textContent = 'Processing...';
         submitButton.style.background = '#4CAF50';
         submitButton.disabled = true;
@@ -193,7 +191,6 @@
                 credentials: 'include' 
             });
             
-            // Handle response here if needed
             if (res.ok) {
                 submitButton.textContent = 'Success!';
             } else {
