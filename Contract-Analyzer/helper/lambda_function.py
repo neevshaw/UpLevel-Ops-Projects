@@ -555,9 +555,6 @@ NOTES: For insert_pos="before": adjacent_text must match the START of the target
 """
 
 
-# -----------------------------
-# AWS + OpenAI Setup
-# -----------------------------
 s3 = boto3.client("s3")
 client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
@@ -568,9 +565,6 @@ HELPER_VERSION = "3.1"
 WORD_DOC_GENERATOR_BASE_URL = os.environ.get("WORD_DOC_GENERATOR_BASE_URL", "").rstrip("/")
 WORD_DOC_GENERATOR_URL = os.environ.get("WORD_DOC_GENERATOR_URL", f"{WORD_DOC_GENERATOR_BASE_URL}/editFileUpload")
 
-# -----------------------------
-# Document Retrieval
-# -----------------------------
 def get_document_text(upload_id: str) -> str:
     bucket = os.getenv("TMP_DOC_UPLOAD_BUCKET_NAME", "tmp-word-doc-upload")
     key = upload_id
@@ -596,7 +590,6 @@ def get_document_text(upload_id: str) -> str:
         text = "\n".join(text_chunks)
         return text
     
-    # DOCX path
     elif "word" in content_type:
         file_stream = io.BytesIO(body_bytes)
         doc = Document(file_stream)
@@ -647,9 +640,6 @@ def split_text_into_chunks(text: str, j: int, max_words: int = 1000) -> list[str
     chunk = ' '.join(words[max_words*j:max_words*j + max_words])
     return chunk
 
-# -----------------------------
-# Main Lambda Entry Point
-# -----------------------------
 def lambda_handler(event, context):
     print("Received event:", json.dumps(event))
     try:
@@ -697,9 +687,6 @@ def lambda_handler(event, context):
 
 
 
-# -----------------------------
-# OpenAI Helper Model Call
-# -----------------------------
 def call_model(step, payload):
     """Call the helper model with the system prompt for this step."""
     user_msg = json.dumps(payload, ensure_ascii=False)

@@ -5,7 +5,7 @@ import copy
 
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib')) # Prepare to import from the lib directory
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 
 from docx import Document
 from docx.oxml import OxmlElement, parse_xml
@@ -23,7 +23,6 @@ def wrap_runs_with_tracked_deletion(runs, author, deletion_id):
     first_run_element = runs[0]._element
     insertion_point = paragraph.index(first_run_element)
 
-    # Create the <w:del> element
     del_element = OxmlElement("w:del")
     del_element.set(qn("w:id"), str(deletion_id))
     del_element.set(qn("w:author"), author)
@@ -36,11 +35,9 @@ def wrap_runs_with_tracked_deletion(runs, author, deletion_id):
             t.tag = qn("w:delText")
         del_element.append(run_clone)
 
-    # Remove the original runs
     for run in runs:
         paragraph.remove(run._element)
 
-    # Insert the deletion at the original position
     paragraph.insert(insertion_point, del_element)
 
     return del_element
@@ -127,7 +124,6 @@ def get_styles_from_run(run):
 
     return styles
 
-# Register comment in comments.xml
 def add_comment_to_change(change_elem, comment_id):
     start = OxmlElement('w:commentRangeStart')
     start.set(qn('w:id'), str(comment_id))
@@ -143,7 +139,6 @@ def add_comment_to_change(change_elem, comment_id):
     ref_run.append(ref)
     end.addnext(ref_run)
 
-# Insert comment-related elements into document.xml
 def add_comment(document, comment_id, author, text):
     comments_part = document.part._comments_part
     if comments_part is None:
@@ -183,7 +178,6 @@ def duplicate_run(run):
 def split_run(run, index):
     new_run = duplicate_run(run)
 
-    # Remove text from the old and new run
     run.text = run.text[:index]
     new_run.text = new_run.text[index:]
 
@@ -284,7 +278,6 @@ def json_data_from_doc(doc, cursor, size):
         runs = []
 
         namespaces = {'w': "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
-        # Find all run elements
         for r_elt in paragraph._element.findall(".//w:r", namespaces=namespaces): # Simply doing paragraph.runs() will not account for insertions and deletions
             # Determine whether this run is inside an insertion, a deletion, or neither
             is_insertion = False
@@ -327,7 +320,6 @@ def json_data_from_doc(doc, cursor, size):
                 'text': text,
                 'styles': styles
             }
-            # Mark this run as an insertion or deletion if appropriate
             if is_insertion:
                 new_run_data['is_insertion'] = True
             elif is_deletion:

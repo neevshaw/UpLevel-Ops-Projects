@@ -47,10 +47,7 @@ def _tokenize_with_spans(s: str):
     return tokens
 
 def find_best_phrase(doc, phrase, token_slack = 3):
-    """
-    Return the substring of the document that best fuzzy-matches `phrase`,
-    with length within ± token_slack tokens of the phrase.
-    """
+    """Return the document substring that best fuzzy-matches `phrase`, within token_slack tokens of its length."""
     raw_text = _extract_text(doc)
     if not raw_text.strip():
         print("Document appears to be empty.")
@@ -639,9 +636,6 @@ NOTES: For insert_pos="before": adjacent_text must match the START of the target
 """
 
 
-# -----------------------------
-# AWS + OpenAI Setup
-# -----------------------------
 s3 = boto3.client("s3")
 client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
@@ -652,9 +646,6 @@ HELPER_VERSION = "3.1"
 WORD_DOC_GENERATOR_BASE_URL = os.environ.get("WORD_DOC_GENERATOR_BASE_URL", "").rstrip("/")
 WORD_DOC_GENERATOR_URL = os.environ.get("WORD_DOC_GENERATOR_URL", f"{WORD_DOC_GENERATOR_BASE_URL}/editFileUpload")
 
-# -----------------------------
-# Document Retrieval
-# -----------------------------
 def get_document_text(upload_id: str) -> tuple:
     bucket = os.getenv("TMP_DOC_UPLOAD_BUCKET_NAME", "tmp-word-doc-upload")
     key = upload_id
@@ -680,7 +671,6 @@ def get_document_text(upload_id: str) -> tuple:
         text = "\n".join(text_chunks)
         return text, doc
     
-    # DOCX path
     elif "word" in content_type:
         file_stream = io.BytesIO(body_bytes)
         doc = Document(file_stream)
@@ -743,9 +733,6 @@ def split_text_into_chunks(text: str, j: int, max_words: int = 1000) -> tuple[st
     chunk = ' '.join(words[max_words*j:max_words*j + max_words])
     return chunk, len(words)//max_words
 
-# -----------------------------
-# Main Lambda Entry Point
-# -----------------------------
 def lambda_handler(event, context):
     print("Received event:", json.dumps(event))
     try:

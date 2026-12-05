@@ -64,8 +64,3 @@ cd ..\wordDocGenerator2 && build.bat
 ```
 
 Each `build.bat` logs in to ECR, builds the image from its `Dockerfile`, and pushes it as `:latest`. Point the Lambda function at the new image afterwards. Requires the AWS CLI and Docker.
-
-## Notes
-
-- Only `replace` and `insert_text` edits are applied; `insert_paragraph` handling in `wordDocGenerator` is currently disabled.
-- The wordDocGenerator uses Python's `cgi` module for multipart parsing, which was removed in Python 3.13; keep the image on 3.12 or swap in another parser before upgrading.

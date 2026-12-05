@@ -78,7 +78,7 @@ form * {
     margin-top: 1rem;
 }
 '''
-SPACE_RE = re.compile(r' {2,}')  # two or more spaces
+SPACE_RE = re.compile(r' {2,}')
 
 def normalize_runs_in_paragraph(p):
     """Collapse repeated spaces within and across runs without touching run styling."""
@@ -115,16 +115,16 @@ def lambda_handler(event, context):
 
     if resource == '/wordDocGenerator/chunk':  # Deprecated (not used in Upload/Fetch/Edit/Download Sequence)
         return handle_doc_chunk_upload(event)
-    elif resource == '/wordDocGenerator/fileUpload':  # Upload file
-        if method == 'GET':  # Serve web page
+    elif resource == '/wordDocGenerator/fileUpload':
+        if method == 'GET':
             return handle_file_upload_page(event)
-        elif method == 'POST':  # Handle file upload
+        elif method == 'POST':
             return handle_file_upload(event)
     elif resource == '/wordDocGenerator/fileUploadData':  # Get JSON of uploaded .docx file
         return handle_file_upload_data(event)
-    elif resource == '/wordDocGenerator/editFileUpload':  # Apply edits to uploaded .docx file
+    elif resource == '/wordDocGenerator/editFileUpload':
         return handle_edit_file(event)
-    elif resource == '/wordDocGenerator/document':  # Download final document
+    elif resource == '/wordDocGenerator/document':
         return handle_doc_download_page(event)
 
 
@@ -273,7 +273,7 @@ def handle_file_upload(event):
     FILE_EXTENSION = ""
     if uploaded_file.filename:
         _, ext = os.path.splitext(uploaded_file.filename)
-        FILE_EXTENSION = ext.lower()  # e.g. ".pdf" or ".docx"
+        FILE_EXTENSION = ext.lower()
     output_stream = None
     if FILE_EXTENSION == ".pdf":
         CONTENT_TYPE = "application/pdf"
@@ -406,7 +406,6 @@ def handle_edit_file(event):
                     })
                 }
 
-            # Determine indices of edits
             curr_edit = None
             text_so_far = ''
             found_edit_location = False
@@ -444,7 +443,7 @@ def handle_edit_file(event):
             edit_runs = []
             for paragraph in doc.paragraphs:
                 for run in paragraph.runs:
-                    next_chars_so_far = chars_so_far + len(run.text)  # Chars so far after adding this run
+                    next_chars_so_far = chars_so_far + len(run.text)
                     if next_chars_so_far > curr_edit[0] and not found_start:  # If this is the first run being targeted
                         _, run = split_run(run, curr_edit[0] - chars_so_far)
                         chars_so_far = curr_edit[0]
@@ -492,7 +491,6 @@ def handle_edit_file(event):
             insert_pos = edit['insert_pos']
             insert_runs = edit['insert']
 
-            # Store ordered map of runs and corresponding text
             run_texts = []  # Format: (run, text)
             for paragraph in doc.paragraphs:
                 for run in paragraph.runs:
@@ -510,9 +508,8 @@ def handle_edit_file(event):
 
                     # These will get overridden if this is not the first run part of adjacent_text
                     edit_run_split_ind = future_text.index(adjacent_text)  # Future text starts with edit run
-                    edit_run = run_texts.pop(0)[0]  # Remove and store first run
+                    edit_run = run_texts.pop(0)[0]
 
-                    # Update future text
                     future_text = ''.join([text for (run, text) in run_texts])
 
             elif insert_pos == 'after':
@@ -524,7 +521,7 @@ def handle_edit_file(event):
                     if adjacent_text in text_until_here:
                         found_edit_location = True
 
-                        run, text = run_texts[i - 1]  # Get the data for the last run
+                        run, text = run_texts[i - 1]
                         edit_run = run
                         edit_run_split_ind = text_until_here.index(adjacent_text) + len(adjacent_text) - len(
                             prev_text_until_here)
