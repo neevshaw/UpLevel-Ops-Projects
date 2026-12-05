@@ -22,7 +22,7 @@ def _first(s: List[str]) -> str | None:
     return None
 
 def synthesize(data, top_n: int = 8) -> Dict:
-    """Dedupe extracted items and compute Impact×Effort priority scores."""
+    """Dedupe extracted items and compute Impact x Effort priority scores."""
 
     pains = data.get("pain_points", [])
     opps  = data.get("opportunities", [])
