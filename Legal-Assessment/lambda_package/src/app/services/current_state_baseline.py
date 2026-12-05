@@ -65,7 +65,7 @@ def _score_criterion(cr: Criterion, chunks: List[Dict]) -> Dict:
         "level": int(pred_level),
         "score": int(pred_score),
         "per_level_scores": {int(l): int(s) for l, s in candidates},
-        "evidence": evid_map[pred_level],   # evidence for winning level
+        "evidence": evid_map[pred_level],
     }
 
 def _rollup(levels: List[int], method: str) -> int:

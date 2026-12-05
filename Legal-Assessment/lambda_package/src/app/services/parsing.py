@@ -49,7 +49,6 @@ def _parse_pdf(path, name) -> List[Dict]:
     return chunks
 
 def _parse_docx(filepath, name) -> List[Dict]:
-    """filepath: string path to DOCX file"""
     doc = Document(filepath)
 
     paragraphs = [para.text for para in doc.paragraphs if para.text.strip()]

@@ -1,5 +1,4 @@
-"""Pipeline blueprint: admin upload endpoint that stores client documents in S3
-and kicks off the async processing worker."""
+"""Pipeline blueprint: admin upload endpoint that stores client documents in S3 and starts the async worker."""
 
 from __future__ import annotations
 

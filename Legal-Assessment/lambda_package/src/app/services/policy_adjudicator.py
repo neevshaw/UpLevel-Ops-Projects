@@ -114,10 +114,7 @@ def apply_policy_to_current_state(
         top_k: int = 5,
         enforce: bool = False
 ) -> Dict[str, Any]:
-    """
-    For each category in the current state, retrieve relevant policy snippets and ask the
-    LLM for a policy-aligned maturity level.
-    """
+    """Ask the LLM for a policy-aligned maturity level for each category, using retrieved policy snippets."""
     model, raw = load_maturity_model()
     maturity_defs = raw  # {"categories":[...]}
 

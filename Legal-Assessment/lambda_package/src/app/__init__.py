@@ -48,14 +48,12 @@ def process(data):
                 "[UPLOAD] saved %s -> %s", filename, local_path
             )
 
-        # 1. Chunk the uploaded files
         try:
             chunks = ingest_files(saved_files)
         except FileNotFoundError as e:
             return {'status': 400, 'body': str(e)}
         max_chunks: int = 50
 
-        # 2. LLM extraction over the chunks
         try:
             data = extract_from_chunks(chunks, max_chunks=max_chunks)
         except FileNotFoundError as e:
@@ -71,7 +69,6 @@ def process(data):
         }
         print(counts)
 
-        # 3. Aggregate, de-duplicate, and prioritize extracted signals
         try:
             synthesis = synthesize(data, top_n=8)
         except FileNotFoundError as e:

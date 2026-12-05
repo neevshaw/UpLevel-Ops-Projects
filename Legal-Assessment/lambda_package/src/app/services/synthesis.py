@@ -30,7 +30,6 @@ def synthesize(data, top_n: int = 8) -> Dict:
     procs = data.get("processes", [])
     mets  = data.get("metrics", [])
 
-    # --- Aggregate Pain Points ---
     pain_buckets: Dict[str, Dict] = {}
     for p in pains:
         text = p.get("text", "").strip()
@@ -56,7 +55,6 @@ def synthesize(data, top_n: int = 8) -> Dict:
             "excerpt": src.get("excerpt"),
         })
 
-    # score pains
     for b in pain_buckets.values():
         impact = IMPACT_MAP.get(str(b.get("impact_hint", "med")).lower(), 2)
         effort = EFFORT_MAP.get(str(b.get("effort_hint", "med")).lower(), 2)
@@ -65,7 +63,6 @@ def synthesize(data, top_n: int = 8) -> Dict:
             score += 1
         b["priority_score"] = score
 
-    # --- Aggregate Opportunities ---
     opp_buckets: Dict[str, Dict] = {}
     for o in opps:
         desc = o.get("description", "").strip()
@@ -97,7 +94,6 @@ def synthesize(data, top_n: int = 8) -> Dict:
             score += 1
         b["priority_score"] = score
 
-    # --- Aggregate Tools ---
     tool_buckets: Dict[str, Dict] = {}
     for t in tools:
         name = (t.get("name") or "").strip()
@@ -126,15 +122,13 @@ def synthesize(data, top_n: int = 8) -> Dict:
             "locator": src.get("locator"),
             "excerpt": src.get("excerpt"),
         })
-    # finalize tool buckets
     for b in tool_buckets.values():
         b["issues"] = sorted(b["issues"])
-        b["purpose"] = _first(b["purposes"])  # pick first seen
+        b["purpose"] = _first(b["purposes"])
         b["adoption_level"] = (b["adoption_levels"].most_common(1)[0][0]
                                if b["adoption_levels"] else None)
         del b["purposes"], b["adoption_levels"]
 
-    # --- Aggregate Processes ---
     proc_buckets: Dict[str, Dict] = {}
     for p in procs:
         pname = (p.get("process_name") or "Unspecified").strip()
@@ -169,7 +163,6 @@ def synthesize(data, top_n: int = 8) -> Dict:
         b["systems"] = sorted(b["systems"])
         b["risks"]   = sorted(b["risks"])
 
-    # --- Aggregate Metrics ---
     metric_buckets: Dict[str, Dict] = {}
     for m in mets:
         name = (m.get("name") or "").strip()
@@ -202,7 +195,6 @@ def synthesize(data, top_n: int = 8) -> Dict:
                       if b["owners"] else None)
         del b["values"], b["timeframes"], b["owners"]
 
-    # --- Top priorities (pains + opps) ---
     priority_items = []
     for b in pain_buckets.values():
         priority_items.append({

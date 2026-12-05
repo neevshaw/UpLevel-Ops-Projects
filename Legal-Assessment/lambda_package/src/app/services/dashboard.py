@@ -50,7 +50,7 @@ def render_dashboard(cs, pol, rec_data, syn, title: Optional[str] = None) -> str
     page_title = title or "Legal Ops Current State"
     data_blob = {
         "categories": categories_sorted,
-        "recommendations": recommendations[:10],  # Top 10 actionable recommendations
+        "recommendations": recommendations[:10],
         "synthesis_counts": syn.get("counts", {}),
         "policy_applied_count": policy_applied_count,
     }
