@@ -1,11 +1,10 @@
-from typing import Dict, List, Literal
 from pydantic import BaseModel, Field, validator
 
 class Criterion(BaseModel):
     id: str
     label: str
-    levels: Dict[int, str]  # keys 1..4
-    keywords: List[str] = Field(default_factory=list)
+    levels: dict[int, str]  # keys 1..4
+    keywords: list[str] = Field(default_factory=list)
 
     @validator("levels")
     @classmethod
@@ -18,11 +17,11 @@ class Criterion(BaseModel):
 class Category(BaseModel):
     id: str
     name: str
-    criteria: List[Criterion]
-    rollup: Literal["median","mean"] = "median"
+    criteria: list[Criterion]
+    rollup: str = Field("median", regex="^(median|mean)$")
 
 class MaturityModel(BaseModel):
-    categories: List[Category]
+    categories: list[Category]
 
     def index(self):
         return {c.id: c for c in self.categories}
