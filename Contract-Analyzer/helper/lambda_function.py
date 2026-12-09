@@ -2,7 +2,6 @@ import json
 import os
 import io
 import time
-from typing import Any, Dict
 import requests
 import boto3
 import unicodedata
@@ -565,7 +564,7 @@ HELPER_VERSION = "3.1"
 WORD_DOC_GENERATOR_BASE_URL = os.environ.get("WORD_DOC_GENERATOR_BASE_URL", "").rstrip("/")
 WORD_DOC_GENERATOR_URL = os.environ.get("WORD_DOC_GENERATOR_URL", f"{WORD_DOC_GENERATOR_BASE_URL}/editFileUpload")
 
-def get_document_text(upload_id: str) -> str:
+def get_document_text(upload_id):
     bucket = os.getenv("TMP_DOC_UPLOAD_BUCKET_NAME", "tmp-word-doc-upload")
     key = upload_id
     obj = s3.get_object(Bucket=bucket, Key=key)
@@ -603,7 +602,7 @@ def get_document_text(upload_id: str) -> str:
 HELPER_SYSTEM_PROMPT = {"screening": SCREENING_PROMPT, "redline_plan": REDLINE_PLAN}
 
 
-def _resp(status: int, body: Dict[str, Any]):
+def _resp(status, body):
     return {
         "statusCode": status,
         "headers": {"Content-Type": "application/json"},
@@ -611,7 +610,7 @@ def _resp(status: int, body: Dict[str, Any]):
     }
 
 
-def _error_envelope(step: str, error_type: str, error_msg: str) -> Dict[str, Any]:
+def _error_envelope(step, error_type, error_msg):
     return {
         "status": "error",
         "current_step": step or "",
@@ -625,7 +624,7 @@ def _error_envelope(step: str, error_type: str, error_msg: str) -> Dict[str, Any
     }
 
 
-def _success_envelope(step: str, summary: Dict[str, Any]) -> Dict[str, Any]:
+def _success_envelope(step, summary):
     return {
         "status": "success",
         "current_step": step,
@@ -634,7 +633,7 @@ def _success_envelope(step: str, summary: Dict[str, Any]) -> Dict[str, Any]:
         "helper_version": HELPER_VERSION,
         "result_summary": summary,
     }
-def split_text_into_chunks(text: str, j: int, max_words: int = 1000) -> list[str]:
+def split_text_into_chunks(text, j, max_words = 1000):
     """Split text into chunks by word count"""
     words = text.split()
     chunk = ' '.join(words[max_words*j:max_words*j + max_words])

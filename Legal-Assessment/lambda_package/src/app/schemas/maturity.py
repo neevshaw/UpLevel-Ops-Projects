@@ -1,4 +1,4 @@
-from typing import Dict, List, Optional, Literal
+from typing import Dict, List, Literal
 from pydantic import BaseModel, Field, validator
 
 class Criterion(BaseModel):
@@ -9,7 +9,7 @@ class Criterion(BaseModel):
 
     @validator("levels")
     @classmethod
-    def _check_levels(cls, v: Dict[int, str]):
+    def _check_levels(cls, v):
         missing = {1,2,3,4} - set(v.keys())
         if missing:
             raise ValueError(f"levels must include 1..4, missing: {missing}")
@@ -24,5 +24,5 @@ class Category(BaseModel):
 class MaturityModel(BaseModel):
     categories: List[Category]
 
-    def index(self) -> Dict[str, Category]:
+    def index(self):
         return {c.id: c for c in self.categories}

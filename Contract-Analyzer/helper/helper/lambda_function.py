@@ -3,7 +3,6 @@ import os
 import string
 import io
 import time
-from typing import Any, Dict
 import requests
 import boto3
 import unicodedata
@@ -24,7 +23,7 @@ def strip_leading_chars(text_string):
     chars_to_strip = string.punctuation + string.whitespace
     return text_string.lstrip(chars_to_strip)
 
-def _normalize(s: str) -> str:
+def _normalize(s):
     # Used only for fuzzy comparison, never for output
     s = unicodedata.normalize("NFC", s)
     s = s.translate(SMART_MAP)
@@ -32,14 +31,14 @@ def _normalize(s: str) -> str:
     s = re.sub(r"\s+", " ", s).strip()
     return s
 
-def _extract_text(doc) -> str:
+def _extract_text(doc):
     parts = [p.text for p in doc.paragraphs]
     for t in doc.tables:
         for r in t.rows:
             parts.append("\t".join(c.text for c in r.cells))
     return "\n".join(parts)
 
-def _tokenize_with_spans(s: str):
+def _tokenize_with_spans(s):
     """Split into word/punctuation tokens, keeping (start, end) spans in the raw string."""
     tokens = []
     for m in re.finditer(r"\w+|[^\w\s]", s, flags=re.UNICODE):
@@ -646,7 +645,7 @@ HELPER_VERSION = "3.1"
 WORD_DOC_GENERATOR_BASE_URL = os.environ.get("WORD_DOC_GENERATOR_BASE_URL", "").rstrip("/")
 WORD_DOC_GENERATOR_URL = os.environ.get("WORD_DOC_GENERATOR_URL", f"{WORD_DOC_GENERATOR_BASE_URL}/editFileUpload")
 
-def get_document_text(upload_id: str) -> tuple:
+def get_document_text(upload_id):
     bucket = os.getenv("TMP_DOC_UPLOAD_BUCKET_NAME", "tmp-word-doc-upload")
     key = upload_id
     obj = s3.get_object(Bucket=bucket, Key=key)
@@ -694,7 +693,7 @@ def call_word_doc_generator(upload_id, edits):
     print(resp.json())
     return resp.status_code, resp.json()
 
-def _resp(status: int, body: Dict[str, Any]):
+def _resp(status, body):
     return {
         "statusCode": status,
         "headers": {"Content-Type": "application/json"},
@@ -702,7 +701,7 @@ def _resp(status: int, body: Dict[str, Any]):
     }
 
 
-def _error_envelope(step: str, error_type: str, error_msg: str) -> Dict[str, Any]:
+def _error_envelope(step, error_type, error_msg):
     return {
         "status": "error",
         "current_step": step or "",
@@ -716,7 +715,7 @@ def _error_envelope(step: str, error_type: str, error_msg: str) -> Dict[str, Any
     }
 
 
-def _success_envelope(step: str, next_step, summary: Dict[str, Any]) -> Dict[str, Any]:
+def _success_envelope(step, next_step, summary):
     return {
         "status": "success",
         "current_step": step,
@@ -727,7 +726,7 @@ def _success_envelope(step: str, next_step, summary: Dict[str, Any]) -> Dict[str
     }
 
 
-def split_text_into_chunks(text: str, j: int, max_words: int = 1000) -> tuple[str, int]:
+def split_text_into_chunks(text, j, max_words = 1000):
     """Return the j-th chunk of `max_words` words and the index of the last chunk."""
     words = text.split()
     chunk = ' '.join(words[max_words*j:max_words*j + max_words])

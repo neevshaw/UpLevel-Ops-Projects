@@ -1,7 +1,5 @@
-from __future__ import annotations
 import json, math, re
 from pathlib import Path
-from typing import Dict, Any, List, Tuple, Optional
 
 from ..services.maturity import load_maturity_model
 
@@ -20,7 +18,7 @@ CHAT_MODEL = "gpt-4o-mini"
 EMBED_MODEL = "text-embedding-3-small"
 
 
-def _load_index(index_path: str | None) -> Dict[str, Any]:
+def _load_index(index_path):
     BASE_DIR = Path(__file__).parent.parent.parent  # services -> app -> src
     p = BASE_DIR / "assets" / "policy_index.json"
     if not p.exists():
@@ -28,7 +26,7 @@ def _load_index(index_path: str | None) -> Dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def _embed_query(q: str) -> List[float]:
+def _embed_query(q):
     """Generate embedding for query using OpenAI API"""
     try:
         resp = client.embeddings.create(model=EMBED_MODEL, input=[q])
@@ -37,14 +35,14 @@ def _embed_query(q: str) -> List[float]:
         raise RuntimeError(f"Query embedding generation failed: {e}")
 
 
-def _cosine(a: List[float], b: List[float]) -> float:
+def _cosine(a, b):
     num = sum(x * y for x, y in zip(a, b))
     da = math.sqrt(sum(x * x for x in a)) or 1.0
     db = math.sqrt(sum(x * x for x in b)) or 1.0
     return num / (da * db)
 
 
-def _retrieve(idx: Dict[str, Any], query: str, k: int = 5) -> List[Dict[str, Any]]:
+def _retrieve(idx, query, k = 5):
     """Retrieve most relevant policy chunks using semantic search"""
     chunks = idx.get("chunks", [])
     engine = (idx.get("meta") or {}).get("engine", "")
@@ -64,7 +62,7 @@ def _retrieve(idx: Dict[str, Any], query: str, k: int = 5) -> List[Dict[str, Any
     return [c for _, c in scored[:k]]
 
 
-def _build_category_query(cat: Dict[str, Any]) -> str:
+def _build_category_query(cat):
     # include category name + criteria labels + current baseline level
     parts = [f"Category: {cat.get('name', cat.get('id', ''))}",
              f"Baseline level: {cat.get('level', '?')}"]
@@ -73,8 +71,7 @@ def _build_category_query(cat: Dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def _build_prompt(cat: Dict[str, Any], policy_snippets: List[Dict[str, Any]], maturity_defs: Dict[str, Any]) -> List[
-    Dict[str, str]]:
+def _build_prompt(cat, policy_snippets, maturity_defs):
     name = cat.get("name", cat.get("id", ""))
     # try to include the category's criteria/levels definitions from the maturity model (if present)
     defs = []
@@ -109,18 +106,18 @@ def _build_prompt(cat: Dict[str, Any], policy_snippets: List[Dict[str, Any]], ma
 
 def apply_policy_to_current_state(
         cs,
-        index_path: Optional[str] = None,
-        model_path: Optional[str] = None,
-        top_k: int = 5,
-        enforce: bool = False
-) -> Dict[str, Any]:
+        index_path = None,
+        model_path = None,
+        top_k = 5,
+        enforce = False
+):
     """Ask the LLM for a policy-aligned maturity level for each category, using retrieved policy snippets."""
     model, raw = load_maturity_model()
     maturity_defs = raw  # {"categories":[...]}
 
     idx = _load_index(index_path)
 
-    results: List[Dict[str, Any]] = []
+    results = []
     for cat in cs.get("categories", []):
         query = _build_category_query(cat)
         hits = _retrieve(idx, query, k=top_k)

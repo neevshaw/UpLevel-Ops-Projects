@@ -1,7 +1,5 @@
-from __future__ import annotations
 import json, statistics
 from pathlib import Path
-from typing import Dict, List, Tuple
 from rapidfuzz import fuzz
 
 import boto3
@@ -14,19 +12,19 @@ from ..services.maturity import load_maturity_model
 from ..schemas.maturity import Criterion
 
 
-def _text(ch: Dict) -> str:
+def _text(ch):
     return (ch.get("text") or "")[:4000]
 
-def _source(ch: Dict) -> Dict:
+def _source(ch):
     src = ch.get("source") or {}
     return {"file": src.get("file"), "locator": src.get("locator"),
             "excerpt": (ch.get("text") or "")[:240]}
 
-def _similarity(a: str, b: str) -> int:
+def _similarity(a, b):
     # partial ratio works well for short descriptors vs long chunks
     return fuzz.partial_ratio(a.lower(), b.lower())
 
-def _match_level(descriptor: str, chunks: List[Dict]) -> Tuple[int, List[Dict]]:
+def _match_level(descriptor, chunks):
     # return best score and the top 3 evidence chunks
     scores = []
     for ch in chunks:
@@ -37,7 +35,7 @@ def _match_level(descriptor: str, chunks: List[Dict]) -> Tuple[int, List[Dict]]:
     evid = [{"score": s, "source": _source(ch)} for s, ch in top]
     return best, evid
 
-def _filter_chunks(chunks: List[Dict], keywords: List[str]) -> List[Dict]:
+def _filter_chunks(chunks, keywords):
     if not keywords:
         return chunks
     kw = [k.lower() for k in keywords]
@@ -49,7 +47,7 @@ def _filter_chunks(chunks: List[Dict], keywords: List[str]) -> List[Dict]:
     # fallback to all if filter too strict
     return out if out else chunks
 
-def _score_criterion(cr: Criterion, chunks: List[Dict]) -> Dict:
+def _score_criterion(cr, chunks):
     # For each level (1..4), score against chunks; pick highest
     candidates = []
     evid_map = {}
@@ -68,14 +66,14 @@ def _score_criterion(cr: Criterion, chunks: List[Dict]) -> Dict:
         "evidence": evid_map[pred_level],
     }
 
-def _rollup(levels: List[int], method: str) -> int:
+def _rollup(levels, method):
     if not levels:
         return 1
     if method == "mean":
         return max(1, min(4, round(sum(levels)/len(levels))))
     return max(1, min(4, int(statistics.median(levels))))
 
-def score_current_state_baseline(company, i, threshold: int = 55, model_path: str | None = None):
+def score_current_state_baseline(company, i, threshold = 55, model_path = None):
     """Score maturity category `i` for `company` by fuzzy-matching level descriptors against the document chunks."""
     chunks = json.loads(s3.get_object(Bucket=BUCKET_NAME, Key=f"{company}/chunks.json")['Body'].read().decode('utf-8'))
     model, _ = load_maturity_model(model_path)

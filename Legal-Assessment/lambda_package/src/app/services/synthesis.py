@@ -1,27 +1,25 @@
-from __future__ import annotations
 import json, re
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 
 IMPACT_MAP = {"low": 1, "med": 2, "high": 3}
 # Lower effort = higher score
 EFFORT_MAP = {"high": 1, "med": 2, "low": 3}
 
-def _norm_key(s: str) -> str:
+def _norm_key(s):
     s = (s or "").lower().strip()
     s = re.sub(r"\s+", " ", s)
     s = re.sub(r"[^\w\s]", "", s)
     return s
 
-def _first(s: List[str]) -> str | None:
+def _first(s):
     for x in s:
         if x:
             return x
     return None
 
-def synthesize(data, top_n: int = 8) -> Dict:
+def synthesize(data, top_n = 8):
     """Dedupe extracted items and compute Impact x Effort priority scores."""
 
     pains = data.get("pain_points", [])
@@ -30,7 +28,7 @@ def synthesize(data, top_n: int = 8) -> Dict:
     procs = data.get("processes", [])
     mets  = data.get("metrics", [])
 
-    pain_buckets: Dict[str, Dict] = {}
+    pain_buckets = {}
     for p in pains:
         text = p.get("text", "").strip()
         key = _norm_key(text)
@@ -63,7 +61,7 @@ def synthesize(data, top_n: int = 8) -> Dict:
             score += 1
         b["priority_score"] = score
 
-    opp_buckets: Dict[str, Dict] = {}
+    opp_buckets = {}
     for o in opps:
         desc = o.get("description", "").strip()
         key = _norm_key(desc)
@@ -94,7 +92,7 @@ def synthesize(data, top_n: int = 8) -> Dict:
             score += 1
         b["priority_score"] = score
 
-    tool_buckets: Dict[str, Dict] = {}
+    tool_buckets = {}
     for t in tools:
         name = (t.get("name") or "").strip()
         if not name:
@@ -129,7 +127,7 @@ def synthesize(data, top_n: int = 8) -> Dict:
                                if b["adoption_levels"] else None)
         del b["purposes"], b["adoption_levels"]
 
-    proc_buckets: Dict[str, Dict] = {}
+    proc_buckets = {}
     for p in procs:
         pname = (p.get("process_name") or "Unspecified").strip()
         key = _norm_key(pname)
@@ -163,7 +161,7 @@ def synthesize(data, top_n: int = 8) -> Dict:
         b["systems"] = sorted(b["systems"])
         b["risks"]   = sorted(b["risks"])
 
-    metric_buckets: Dict[str, Dict] = {}
+    metric_buckets = {}
     for m in mets:
         name = (m.get("name") or "").strip()
         if not name:
