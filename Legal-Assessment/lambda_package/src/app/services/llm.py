@@ -1,5 +1,6 @@
 import os, json, re
 from pathlib import Path
+from typing import Dict, List, Optional
 from io import BytesIO
 
 from ..schemas.extraction import ExtractionResult, PainPoint, CurrentTool, ProcessStep, Metric, Opportunity
@@ -15,12 +16,12 @@ except Exception as e:
 
 MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
-def _first_sentence(text, max_len = 240):
+def _first_sentence(text: str, max_len: int = 240) -> str:
     s = re.split(r"(?<=[.!?])\s+", text.strip())
     out = s[0] if s else text.strip()
     return out[:max_len]
 
-def _llm_extract_one(chunk):
+def _llm_extract_one(chunk: Dict) -> Dict[str, List[Dict]]:
     """Extract structured signals from one chunk using the LLM in JSON mode."""
     print("Extracting with LLM")
     text = chunk.get("text", "").strip()
@@ -52,7 +53,7 @@ def _llm_extract_one(chunk):
         raise RuntimeError(f"LLM extraction failed: {e}")
 
     # The model sometimes returns bare strings; coerce them to dicts for Pydantic
-    def _coerce_item(it, kind):
+    def _coerce_item(it, kind: str) -> Optional[Dict]:
         if isinstance(it, dict):
             return it
         if isinstance(it, str):
@@ -77,7 +78,7 @@ def _llm_extract_one(chunk):
         raw_list = data.get(k, [])
         if not isinstance(raw_list, list):
             raw_list = []
-        norm = []
+        norm: List[Dict] = []
         for it in raw_list:
             coerced = _coerce_item(it, k)
             if coerced is not None:
@@ -101,7 +102,7 @@ def _llm_extract_one(chunk):
     )
     return validated.dict()
 
-def extract_from_chunks(chunks, max_chunks = 50):
+def extract_from_chunks(chunks, max_chunks: int = 50) -> Dict[str, List]:
     """Run extraction over the first `max_chunks` chunks and merge the results."""
     results = {
         "pain_points": [],

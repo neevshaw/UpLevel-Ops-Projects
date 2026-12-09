@@ -52,7 +52,7 @@ def process(data):
             chunks = ingest_files(saved_files)
         except FileNotFoundError as e:
             return {'status': 400, 'body': str(e)}
-        max_chunks = 50
+        max_chunks: int = 50
 
         try:
             data = extract_from_chunks(chunks, max_chunks=max_chunks)

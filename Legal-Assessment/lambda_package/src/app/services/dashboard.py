@@ -1,15 +1,17 @@
+from __future__ import annotations
 import json
 from pathlib import Path
+from typing import Optional, Dict, Any, List
 
 from datetime import datetime
 import time
 
 
-def _read_json(p):
+def _read_json(p: Path) -> Dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def render_dashboard(cs, pol, rec_data, syn, title = None):
+def render_dashboard(cs, pol, rec_data, syn, title: Optional[str] = None) -> str:
     """Render the client-facing maturity dashboard as a standalone HTML string."""
 
     policy_by_id = {}
@@ -41,7 +43,7 @@ def render_dashboard(cs, pol, rec_data, syn, title = None):
 
     syn = syn if syn!=None else {"top_priorities": [], "counts": {}}
 
-    categories = cs.get("categories", [])
+    categories: List[Dict[str, Any]] = cs.get("categories", [])
     # Sort categories: lowest level first to highlight gaps
     categories_sorted = sorted(categories, key=lambda c: (c.get("level", 0), -c.get("confidence", 0)))
 

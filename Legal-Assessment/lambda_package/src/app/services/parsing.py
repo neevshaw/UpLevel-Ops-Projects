@@ -1,4 +1,6 @@
+from __future__ import annotations
 from pathlib import Path
+from typing import List, Dict
 import json, re
 from io import BytesIO
 
@@ -9,10 +11,10 @@ import requests
 from pptx import Presentation
 from docx import Document
 
-def _approx_tokens(s):
+def _approx_tokens(s) -> int:
     return max(1, len(s) // 4)  # rough heuristic
 
-def _split_into_chunks(text, max_chars = 1500):
+def _split_into_chunks(text: str, max_chars: int = 1500) -> List[str]:
     paras = re.split(r"\n\s*\n", (text or "").strip())
     out, buf = [], ""
     for p in paras:
@@ -29,7 +31,7 @@ def _split_into_chunks(text, max_chars = 1500):
         out.append(buf)
     return out
 
-def _parse_pdf(path, name):
+def _parse_pdf(path, name) -> List[Dict]:
     doc = fitz.open(path)
     chunks = []
     for i, page in enumerate(doc, start=1):
@@ -46,7 +48,7 @@ def _parse_pdf(path, name):
     doc.close()
     return chunks
 
-def _parse_docx(filepath, name):
+def _parse_docx(filepath, name) -> List[Dict]:
     doc = Document(filepath)
 
     paragraphs = [para.text for para in doc.paragraphs if para.text.strip()]
@@ -72,10 +74,10 @@ def _parse_docx(filepath, name):
     return chunks
         
 
-def _parse_pptx(path, name):
+def _parse_pptx(path, name) -> List[Dict]:
     prs = Presentation(path)
     chunks = []
-    def text_from_shape(shape):
+    def text_from_shape(shape) -> str:
         if hasattr(shape, "text"):
             return shape.text or ""
         if hasattr(shape, "text_frame") and shape.text_frame:
@@ -101,7 +103,7 @@ def _parse_pptx(path, name):
             })
     return chunks
 
-def _parse_txt(path, name):
+def _parse_txt(path, name) -> List[Dict]:
     with open(path, 'r', encoding='utf-8', errors='ignore') as f:
         text = f.read()
     chunks = []
@@ -123,8 +125,8 @@ PARSERS = {
     ".txt": _parse_txt,
 }
 
-def ingest_files(filenames):
-    all_chunks = []
+def ingest_files(filenames: List[Dict]) -> List[Dict]:
+    all_chunks: List[Dict] = []
     
     for file_info in filenames:
         filename = file_info['filename']

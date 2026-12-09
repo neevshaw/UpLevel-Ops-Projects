@@ -1,5 +1,7 @@
+from __future__ import annotations
 import json, os
 from pathlib import Path
+from typing import Dict, List, Any, Optional
 
 from ..services.maturity import load_maturity_model
 
@@ -15,7 +17,8 @@ except Exception as e:
 MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
 
-def _build_analysis_prompt(current_state, synthesis, maturity_model):
+def _build_analysis_prompt(current_state: Dict[str, Any], synthesis: Dict[str, Any], maturity_model: Dict[str, Any]) -> \
+List[Dict[str, str]]:
     """Build the prompt for LLM to generate recommendations"""
     categories_summary = []
     for cat in current_state.get("categories", []):
@@ -98,7 +101,7 @@ Return only the JSON response."""
     ]
 
 
-def generate_recommendations(synthesis, current_state, max_recommendations = 5):
+def generate_recommendations(synthesis, current_state, max_recommendations: int = 5) -> Dict[str, Any]:
     """Generate prioritized, actionable recommendations from the current state and synthesis data."""
     try:
         model, raw_model = load_maturity_model()

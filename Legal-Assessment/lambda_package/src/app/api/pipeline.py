@@ -1,11 +1,13 @@
 """Pipeline blueprint: admin upload endpoint that stores client documents in S3 and starts the async worker."""
 
+from __future__ import annotations
 
 import json
 import logging
 import os
 import time
 from pathlib import Path
+from typing import Dict, List, Optional
 
 from flask import Blueprint, request, redirect, url_for
 from flask_login import current_user, login_required
