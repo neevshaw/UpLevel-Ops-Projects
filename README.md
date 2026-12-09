@@ -18,4 +18,4 @@ A legal-operations maturity assessment. Admins upload a client's documents; the 
 - LLM extraction + fuzzy-match scoring + embedding retrieval over policy documents
 - Stack: Python, Flask, AWS Lambda + S3, MySQL (SQLAlchemy), OpenAI API, PyMuPDF / python-docx / python-pptx
 
-See each project's README for architecture, configuration, and deployment details.
+See each project's README for more details.
